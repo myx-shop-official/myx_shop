@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VSD in Failure — 女儿医疗档案 | Myx Shop</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa; color: #1f2937; line-height: 1.8;
+    padding: 16px; max-width: 900px; margin: 0 auto;
+    font-size: 15px;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: #fff; padding: 32px 24px; border-radius: 14px;
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 22px; margin-bottom: 8px; }
+  header p { font-size: 13px; opacity: .9; margin-top: 4px; }
+  section {
+    background: #fff; border-radius: 12px; padding: 20px 22px;
+    margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  section h2 {
+    font-size: 16px; color: #1e3a8a; margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 2px solid #e0e7ff;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .row { display: flex; padding: 7px 0; border-bottom: 1px dashed #e5e7eb; }
+  .row:last-child { border-bottom: none; }
+  .row .k { flex: 0 0 130px; color: #6b7280; font-size: 14px; }
+  .row .v { flex: 1; color: #111827; font-size: 14px; }
+  .todo { color: #dc2626; font-style: italic; font-size: 13px; }
+  .highlight { background: #fef3c7; padding: 14px 16px; border-radius: 8px;
+    border-left: 4px solid #f59e0b; margin: 10px 0; font-size: 14px; }
+  .urgent { background: #fee2e2; border-left-color: #dc2626; }
+  .info { background: #dbeafe; border-left-color: #2563eb; }
+  .success { background: #dcfce7; border-left-color: #16a34a; }
+  
+  /* 三秒摘要专属高亮框 */
+  .exec-summary { 
+    background: #fff; border: 2px solid #dc2626; border-radius: 12px; 
+    padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(220, 38, 38, 0.1);
+  }
+  .exec-summary h3 { color: #dc2626; font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;}
+  .exec-summary ul { padding-left: 20px; font-size: 14px; }
+  .exec-summary li { margin-bottom: 8px; }
+  .exec-summary strong { color: #1f2937; }
+
+  /* 时间轴优化 */
+  .timeline { position: relative; padding-left: 22px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px;
+    width: 2px; background: #bfdbfe;
+  }
+  .timeline-item { position: relative; padding: 8px 0 14px 0; font-size: 14px; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -22px; top: 14px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #3b82f6; border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #3b82f6;
+  }
+  .timeline-item .d { font-weight: 700; color: #1e3a8a; display: block; margin-bottom: 4px; }
+  .tag {
+    display: inline-block; background: #e0e7ff; color: #3730a3;
+    font-size: 11px; padding: 2px 8px; border-radius: 4px;
+    margin-left: 6px; font-weight: 600;
+  }
+  .tag.red { background: #fee2e2; color: #991b1b; }
+  .tag.green { background: #dcfce7; color: #166534; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  
+  /* 表格样式（行政追踪用） */
+  .audit-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  .audit-table th { background: #f3f4f6; color: #374151; font-weight: 600; text-align: left; padding: 10px; border-bottom: 2px solid #e5e7eb; }
+  .audit-table td { padding: 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  .audit-table tr:last-child td { border-bottom: none; }
+
+  /* 双栏对比框 */
+  .compare-container { display: flex; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+  .compare-box { flex: 1; min-width: 250px; padding: 15px; border-radius: 8px; font-size: 14px; }
+  .compare-box.doctor { background: #fef2f2; border: 1px solid #fecaca; }
+  .compare-box.machine { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .compare-box h4 { margin-bottom: 8px; font-size: 15px; }
+
+  .ref { font-size: 13px; color: #6b7280; background: #f9fafb;
+    padding: 10px 12px; border-radius: 6px; margin-top: 8px; }
+  footer {
+    text-align: center; font-size: 12px; color: #9ca3af;
+    padding: 24px 0; line-height: 1.8;
+  }
+  .disclaimer {
+    background: #f3f4f6; border-radius: 8px; padding: 14px 16px;
+    font-size: 12px; color: #6b7280; line-height: 1.7; text-align: left;
+  }
+  .quote {
+    background: #fef9c3; border-left: 4px solid #ca8a04;
+    padding: 12px 16px; border-radius: 6px; margin: 10px 0;
+    font-style: italic; font-size: 14px;
+  }
+  @media print {
+    body { background: #fff; padding: 0; font-size: 12pt; }
+    section { box-shadow: none; border: 1px solid #e5e7eb; page-break-inside: avoid; }
+    .exec-summary { border: 2px solid #000; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>VSD in Failure — 女儿医疗档案 & 家庭急难全记录</h1>
+<p style="margin-top: 10px;">
+    <a href="mystory.html" style="color: #fff; background: rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 20px; text-decoration: none; font-size: 13px;">← 返回我的故事</a>
+</p>
+  <p>家庭医疗记录 · 用于向 IJN / JKM / MOH / ADUN / 慈善机构申请援助</p>
+  <p style="margin-top:8px;font-size:12px;opacity:.85;">建档：2026 年 9 月 24 日 · <strong>最后更新：2026 年 11 月 27 日（新增祖母沙登医院永久起搏器手术成功记录、BPA 公函 PCB.988113 进度）</strong></p>
+</header>
+
+<!-- ========== 1. 三秒目击摘要区 (Executive Summary) ========== -->
+<div class="exec-summary">
+  <h3>🚨 三秒目击摘要 (Executive Summary)</h3>
+  <ul>
+    <li><strong>核心诊断：</strong>VSD Closure (IJN, 2018) + <strong>VSD in failure（心脏功能不全）</strong>，且体格严重偏轻（体重 32.8 kg，<strong>BMI 仅 13.83</strong>）。</li>
+    <li><strong>最新铁证（2026-10-28 CPET 原件）：</strong>静息血氧 99%，运动时血氧暴跌至 <strong>85%</strong>，舒张压飙升至 <strong>119 mmHg</strong>（峰值血压 150/119），因脚踏车阻力增加导致双腿疲劳被迫终止，<strong>未达到目标心率（THR）与无氧阈值（AT）</strong>。</li>
+    <li><strong>医疗指令矛盾与行政拖延：</strong>IJN 医生无视 85% 缺氧铁证口头称可“照常游泳踏脚车”；2026-11-10 马六甲医院会议上，儿科主任 <strong>Dr. Tan</strong> 以 <em>"Saya perlu further assessment"</em> 为由拒签 <strong>Borang Permohonan Kad OKU</strong>，却未列明具体检查与安全限制。</li>
+    <li><strong>官方公函与死线（2026-12-01）：</strong>BPA 公函（<strong>PCB.988113</strong>，2026-11-24）虽确认转介沙登医院心血管专科及马六甲医院呼吸/物理治疗，但<strong>未交代复健安全细节与转介信时间表</strong>。家属设定 <strong>2026 年 12 月 1 日</strong> 为最后期限，逾期将正式提呈二次升级投诉（点名追责 Dr. Tan）。</li>
+    <li><strong>家庭急难雪上加霜：</strong>2026 年 11 月底，80 多岁祖母于马六甲医院心跳骤降至 31 并短暂停跳，紧急转院至沙登医院（HSP Serdang），于 2026-11-27 凌晨 01:30 成功植入永久性心脏起搏器（Permanent Pacemaker）。</li>
+  </ul>
+</div>
+
+<!-- ========== 2. 患者基本资料 ========== -->
+<section>
+  <h2>👤 患者（大女儿）基本资料</h2>
+  <div class="row"><span class="k">姓名</span><span class="v todo">（待补）</span></div>
+  <div class="row"><span class="k">出生年份</span><span class="v todo">（待补，CPET 测试时年龄 17.9 岁）</span></div>
+  <div class="row"><span class="k">现年</span><span class="v">18 岁（2025 年 SPM 毕业）</span></div>
+  <div class="row"><span class="k">性别</span><span class="v">女</span></div>
+  <div class="row"><span class="k">体格指标</span><span class="v">身高 <strong>1.54 m</strong> · 体重 <strong>32.8 kg</strong> · <strong>BMI 13.83</strong>（严重偏轻）· BSA 1.17</span></div>
+  <div class="row"><span class="k">国籍</span><span class="v">马来西亚</span></div>
+  <div class="row"><span class="k">居住地</span><span class="v">马六甲 Melaka</span></div>
+  <div class="row"><span class="k">IJN 病号</span><span class="v todo">（待补）</span></div>
+  <div class="row"><span class="k">主诊医院</span><span class="v">Institut Jantung Negara (IJN), 吉隆坡（拟转介：Hospital Sultan Idris Shah, Serdang）</span></div>
+  <div class="row"><span class="k">地方医院</span><span class="v">Hospital Besar Melaka (HSP Melaka) · Pediatrik Klinik</span></div>
+</section>
+
+<!-- ========== 3. 诊断 ========== -->
+<section>
+  <h2>🩺 诊断</h2>
+  <div class="row"><span class="k">主诊断</span><span class="v">Ventricular Septal Defect (VSD) — 心室中隔缺损</span></div>
+  <div class="row"><span class="k">当前状态</span><span class="v"><strong>VSD in failure</strong>（心脏功能不全）</span></div>
+  <div class="row"><span class="k">其他诊断</span><span class="v todo">（待补，如医生有说明）</span></div>
+  <div class="highlight urgent">
+    ⚠️ <strong>关键症状：Cyanosis (Peripheral/Central) — 紫绀</strong><br>
+    • 2026 年 1 月 20 日，在 BSN 银行因冷气过冷，出现脚趾甲变蓝（<strong>Bluing Toenails</strong>）<br>
+    • <strong>这是 2018 年手术以来，8 年内的第一次</strong><br>
+    • 紫绀 = 血液缺氧，对 VSD in failure 患者是重要警讯，需高度怀疑 <strong>Right-to-Left Shunt 或 肺高压风险</strong>
+  </div>
+</section>
+
+<!-- ========== 4. CPET 铁证报告 ========== -->
+<section style="border: 2px solid #dc2626;">
+  <h2>📊 2026-10-28 CPET 报告核心数据（按 IJN 仪器原件精确核对）</h2>
+  <div class="ref" style="margin-bottom: 10px;">
+    Report by: <strong>CVT Yazmin Yusoff</strong> · Verified by: <strong>Dr. Marhisham Che Mood</strong>（MMC No. 36738，Senior Consultant Paediatric Cardiologist &amp; Head, Paediatric &amp; Congenital Heart Centre, IJN）
+  </div>
+  <div class="row"><span class="k">终止原因</span><span class="v"><strong>LEG FATIGUENESS DUE TO INCREASED IN CYCLING RESISTANCE</strong><br>（因脚踏车阻力增加导致双腿疲劳，被迫终止；总运动时间 00:07:40）</span></div>
+  <div class="row"><span class="k">血氧饱和度</span><span class="v">静息基线（% SPO2 BASE）：<strong>99%</strong> ➡️ 运动峰值（% SPO2 Peak）：<strong style="color:#dc2626; font-size:16px;">85%</strong>（严重运动诱发低血氧）➡️ 恢复期：97%</span></div>
+  <div class="row"><span class="k">运动血压</span><span class="v">基线：129/81 mmHg ➡️ 峰值：<strong>150/119 mmHg</strong>（舒张压高达 119 mmHg，循环阻力与心脏负荷极高）</span></div>
+  <div class="row"><span class="k">心率反应</span><span class="v">基线：86 bpm ➡️ 峰值：155 bpm（仅达预测最大心率的 <strong>72%</strong>）</span></div>
+  <div class="row"><span class="k">摄氧量与耐力</span><span class="v">实测 VO2：<strong>29.4 ml/kg/min</strong>（0.96 L/min）· 预测值 Predicted VO2：37.28 ml/kg/min · <strong>% Predicted VO2：78.86%</strong> · METS：8.4 · RQ：0.94 · VE/VCO2@Peak VO2：50 · BR (%)：50.8</span></div>
+  <div class="row"><span class="k">测试备注</span><span class="v"><strong>PT DID NOT ACHIEVED THR AND AT</strong>（患者未能达到目标心率 THR 和无氧阈值 AT）；Baseline ECG：NSR WITH OCC；Ventricular Function：GOOD (&gt;55%)；Active Activity：NO</span></div>
+</section>
+
+<!-- ========== 5. 医疗指令矛盾对比 ========== -->
+<section>
+  <h2>⚔️ 医疗指令与行政推诿的极度矛盾</h2>
+  <div class="compare-container">
+    <div class="compare-box doctor">
+      <h4>👨‍⚕️ 医生的口头指示与行政推诿</h4>
+      <p><strong>IJN 医生（2026-10-28）：</strong>“您女儿可照样跑步、踏脚车甚至游泳！”</p>
+      <p style="margin-top:6px;"><strong>Hospital Melaka 儿科主任 Dr. Tan（2026-11-10）：</strong>以 <em>“Saya perlu further assessment”</em> 拒签 Borang Permohonan Kad OKU，却未列明具体检查、日期与安全限制。</p>
+    </div>
+    <div class="compare-box machine">
+      <h4>🏥 仪器的客观数据 (2026-10-28)</h4>
+      <p>运动导致血氧从 <strong>99% 暴跌至 85%</strong>，舒张压飙至 <strong>119 mmHg</strong>，且患者体重仅 <strong>32.8 kg（BMI 13.83）</strong>。</p>
+      <p style="margin-top:6px; font-size:12px; color:#166534;">*如果在无监测情况下游泳或骑脚车时发生缺氧昏厥，将直接面临溺水或车祸致命风险。</p>
+    </div>
+  </div>
+  <div class="highlight urgent">
+    <strong>家属立场：</strong>即便医生口头声称需要“进一步评估（Further Assessment）”，在完成排查分流/肺高压并出具白纸黑字的医疗限制令之前，院方有责任先保障患者人身安全。家属设下 <strong>2026 年 12 月 1 日</strong> 死线，逾期将向 BPA 与卫生部提呈二次升级投诉。
+  </div>
+</section>
+
+<!-- ========== 6. 母亲紧急手术记录 (新增区) ========== -->
+<section style="border: 2px solid #16a34a; background-color: #f0fdf4;">
+  <h2 style="color: #166534; border-bottom-color: #bbf7d0;">🏥 母亲急难记录：沙登医院永久起搏器植入成功</h2>
+  <div class="highlight success">
+    在面临大女儿医疗争议的同期，家庭遭遇另一场生死交关的急难。2026 年 11 月下旬，80 多岁的祖母（Wong 先生之母）因心跳骤降至 <strong>31 bpm</strong> 并发生短暂心脏停跳，于马六甲中央医院（HSP Melaka）CCU 接受强心针急救后，紧急转院至沙登医院（Hospital Sultan Idris Shah, Serdang）。
+  </div>
+  <div class="row"><span class="k">转院日期</span><span class="v">2026 年 11 月 26 日（由马六甲救護車转送至沙登医院急诊室 Zon Merah）</span></div>
+  <div class="row"><span class="k">手术难点</span><span class="v">祖母主动脉过于狭窄（Aorta terlalu sempit），导致在马六甲医院尝试植入暂时性起搏器（TPM）失败，仅能以体外起搏器（External Pacemaker）暂时维持生命体征。</span></div>
+  <div class="row"><span class="k">手术结果</span><span class="v"><strong>2026 年 11 月 27 日 凌晨 01:30，沙登医院专科团队成功完成永久性心脏起搏器（Permanent Pacemaker）植入手术。</strong>术后状况稳定，已恢复进食。</span></div>
+  <div class="ref" style="background-color: #dcfce7; color: #166534; margin-top: 10px;">
+    <strong>家属感言：</strong>感谢沙登医院顶尖医疗团队的救治，以及母亲强大的求生意志力。同时感谢 Uncle Kentang (马铃薯叔叔) 慈善团队在此次跨州急难中，为家属提供了关键的住宿与交通援助。
+  </div>
+</section>
+
+<!-- ========== 7. 手术史（大女儿） ========== -->
+<section>
+  <h2>🏥 手术史（大女儿）</h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <span class="d">2018 年</span>
+      <strong>由 Klinik Pediatrik Hospital Melaka 亲自转介</strong>，在 IJN 进行 VSD 修补手术（VSD Repair）
+      <span class="tag green">已完成</span>
+      <div class="ref" style="margin-top:6px;">（备注：此处可附上当年 Discharge Summary 的关键字，如：S/P VSD Closure, no residual shunt, etc.）</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8. 为什么必须做 CPET ========== -->
+<section>
+  <h2>🎯 为什么当初必须做 CPET</h2>
+  <div class="highlight info">
+    <strong>理由一：她即将进入职场（已证实危险）</strong><br>
+    • 2025 年考完 SPM，即将进入职场。<br>
+    • <strong>CPET 结果证实：</strong>运动血氧从 99% 跌至 <strong>85%</strong>，舒张压飙升至 119 mmHg，未达无氧阈值即因腿部疲劳终止。如果没有这份报告，她若被雇主安排重体力、熬夜或长时间站立，随时可能因严重缺氧与心脏负荷过重发生意外。
+  </div>
+  <div class="highlight info">
+    <strong>理由二：她未来可能结婚生育</strong><br>
+    • 怀孕对心脏负荷极大（血容量增加 40~50%）<br>
+    • VSD in failure 患者怀孕，有心衰、心律失常、母婴死亡风险<br>
+    • 必须由医生根据 CPET 及进一步心脏评估判断她能否安全怀孕
+  </div>
+</section>
+
+<!-- ========== 9. 结构化时间轴 ========== -->
+<section>
+  <h2>🗓️ 结构化就医与抗争时间轴</h2>
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <span class="d">2018 年</span>
+      Klinik Pediatrik Hospital Melaka 转介至 IJN 进行 VSD 修补手术
+      <span class="tag green">完成</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2025 年</span>
+      大女儿考完 SPM
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-01-20</span>
+      带女儿到 BSN 银行开户（为她即将进入职场）<br>
+      BSN 冷气过冷 → 脚趾甲变蓝（<strong>8 年来首次 Cyanosis</strong>）
+      <span class="tag red">警讯</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-03-18</span>
+      Hospital Besar Melaka · Pediatrik Klinik 复诊<br>
+      家属要求转介 IJN 做 CPET<br>
+      <strong>结果：不用 CPET，明年才做 Echo</strong>
+      <span class="tag red">拒绝</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-04-09</span>
+      IJN 复诊（2018 年主刀医生）<br>
+      家属问：若 CPET 不合格，医生可否出支持信申请 OKU？<br>
+      <strong>医生答：不会。OKU 只给缺手脚、坐轮椅者</strong><br>
+      医生另指示：自行运动（跑步、跳绳、游泳）<br>
+      家属问：无医生监督安全吗？<br>
+      <strong>医生答："难道有人骑脚车被撞死，就要怪别人吗？"</strong>
+      <span class="tag red">拒绝 + 矛盾</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-08-27</span>
+      光明日报报道：先天心脏病女童在持医疗豁免下被要求试跑，数月后离世
+      <span class="tag red">参照案例</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-09-28</span>
+      向 IJN 要求将预约提前，成功从 12 月 10 日提前至 <strong>10 月 28 日</strong>
+      <span class="tag green">已确认</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-10-28</span>
+      <strong>【已完成】IJN CPET 测试（Verified by Dr. Marhisham Che Mood）</strong><br>
+      • 报告证实：血氧从 99% 暴跌至 <strong>85%</strong>，峰值血压 150/119 mmHg，因脚踏车阻力增加导致双腿疲劳被迫终止。<br>
+      • 未达到目标心率（THR）与无氧阈值（AT）。<br>
+      • <strong>医生口头指示可以照常游泳、踏脚车。</strong>
+      <span class="tag green">已获铁证</span>
+      <span class="tag red">极度荒谬的建议</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-11-06</span>
+      PPN 官员亲手交付 <strong>RM 5,000 一次性援助金</strong> (Sumbangan Ikhlas PM)，缓解家庭因太太乳癌及女儿医疗带来的沉重经济负担。
+      <span class="tag green">已获落实</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-11-10</span>
+      <strong>Hospital Melaka 正式会议（由 Timbalan Pengarah Perubatan I 主持，儿科主任 Dr. Tan 在场）</strong><br>
+      • 决议：转介至 <strong>Hospital Sultan Idris Shah, Serdang</strong> 心血管专科，并在马六甲医院延续呼吸科与物理治疗；交通与行程开支援助转介马六甲医院 JKSP 评估。<br>
+      • 家属要求 Dr. Tan 签署 <strong>Borang Permohonan Kad OKU</strong>，遭 Dr. Tan 拒绝（理由：<em>"Berdasarkan kepada ini tiga keping laporan, saya tidak membuat keputusan untuk membuat pengesahan. Saya perlu further assessment."</em>）。
+      <span class="tag amber">正式会议</span>
+      <span class="tag red">Dr. Tan 拒签 OKU</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-11-24</span>
+      <strong>BPA 正式复函（Ruj: BPA.600-1/10/2026/PCB.988113）</strong><br>
+      • 确认 11 月 10 日会议转介沙登医院心血管专科及 JKSP 评估安排，但<strong>未列明 Rehab 具体安全方案、沙登转介信发出日期及 Dr. Tan 所谓 "Further Assessment" 清单</strong>。
+      <span class="tag amber">官方复函</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-11-26 至 27</span>
+      <strong>祖母急难：马六甲心跳骤停转院沙登，永久起搏器植入成功</strong><br>
+      • 祖母因心跳过慢（31 bpm）及主动脉狭窄，在马六甲 TPM 手术失败。<br>
+      • 紧急转院至沙登医院 (HSP Serdang)，于 27 日凌晨 1:30 成功植入永久性心脏起搏器，转危为安。
+      <span class="tag green">手术成功</span>
+    </div>
+
+    <div class="timeline-item">
+      <span class="d">2026-12-01（死线）</span>
+      <strong>家属设定最后期限</strong>：若截至 12 月 1 日马六甲医院与 Dr. Tan 仍未发出正式转介信、未明确安全复健安排及“进一步评估”方案，将正式提呈二次升级投诉（点名追责 Dr. Tan）。
+      <span class="tag red">最后死线</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== 10. 关键对话记录 ========== -->
+<section>
+  <h2>💬 关键对话记录（原话）</h2>
+
+  <div class="quote" style="border-left-color: #dc2626; background-color: #fee2e2;">
+    <strong>2026-11-10 · Hospital Melaka 儿科主任 Dr. Tan（在医疗副院长主持的会议上）：</strong><br>
+    "Berdasarkan kepada ini tiga keping laporan, saya tidak membuat keputusan untuk membuat pengesahan. Saya perlu further assessment."<br>
+    <strong>家属当场回应：</strong><br>
+    "Walaupun saya seorang 'Layman'; akan tetapi saya tahu seorang yang biasa semasa menjalani kegiatan yang lasak SpO2 akan jatuh ke paras 95%. Biasanya akan balik ke paras biasa secara automatik. Laporan CPET telah jelas menunjukkan beliau tidak sesuai atau tidak boleh menjalani kerja-kerja yang lasak."
+    <div class="ref">出处：2026-11-10 正式会议现场记录。Dr. Tan 口头称需“进一步评估”，却未给出具体检查清单或临时体力限制证明。</div>
+  </div>
+
+  <div class="quote" style="border-left-color: #dc2626; background-color: #fee2e2;">
+    <strong>2026-10-28 · IJN 主治医生 (Dr. Marhisham) 看着 CPET 报告说：</strong><br>
+    "您女儿可照样跑步、踏脚车甚至游泳！"
+    <div class="ref">出处：家属现场记录。事实：报告显示 % SPO2 Peak 跌至 85%（基线 99%）。</div>
+  </div>
+
+  <div class="quote">
+    <strong>2026-04-09 · IJN 专科医生：</strong><br>
+    "难道有位小女孩骑脚车时不小心被撞死，然后要去怪别人吗？"
+    <div class="ref">出处：家属现场记录。此比喻被用于回应家属对"女儿自行运动无监督"的安全担忧。</div>
+  </div>
+
+  <div class="quote">
+    <strong>2026-04-09 · IJN 专科医生：</strong><br>
+    "OKU 只给身体有缺陷的人申请。比如：没有手/脚、坐轮椅那种。"
+    <div class="ref">事实：根据 OKU Act 2008，OKU 分为 7 类，心脏属第 7 类「内脏器官障碍（Organ）」。医生说法与官方分类不符。</div>
+  </div>
+</section>
+
+<!-- ========== 11. 行政证据备份区 (Audit Trail) ========== -->
+<section>
+  <h2>📎 行政证据 / 公文追踪表 (Audit Trail)</h2>
+  <div class="ref" style="margin-bottom: 10px;">
+    记录所有与政府部门、医院、慈善机构的往来公文编号、进展与落实结果（含正面落实与待追问事项）。
+  </div>
+  <table class="audit-table">
+    <thead>
+      <tr>
+        <th>日期</th>
+        <th>机构 / 部门</th>
+        <th>公文编号 / 方式</th>
+        <th>关键内容 / 诉求</th>
+        <th>状态</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2026-08-06</td>
+        <td>ICU JPM</td>
+        <td>ICU.900003 / ICU.900002</td>
+        <td>投诉 PPN Melaka 推算租金算法（已列入 e-Kasih Miskin，并获 ICU JPM 建议发放太太乳癌一次性 RM 5,000 援助）</td>
+        <td><span class="tag green">已获落实</span></td>
+      </tr>
+      <tr>
+        <td>2026-10-01</td>
+        <td>MOH (KPK)</td>
+        <td>MOH.900638</td>
+        <td>投诉 HSP Melaka 剥夺 IJN 连续照护权</td>
+        <td><span class="tag red">处理中</span></td>
+      </tr>
+      <tr>
+        <td>2026-10-28</td>
+        <td>IJN</td>
+        <td>CPET 正式报告</td>
+        <td>已获取原件（Dr. Marhisham 核实）：SpO2 从 99% 暴跌至 85%，峰值血压 150/119，BMI 13.83</td>
+        <td><span class="tag green">已获铁证</span></td>
+      </tr>
+      <tr>
+        <td>2026-11-06</td>
+        <td>ICU JPM / PPN</td>
+        <td>Sumbangan Ikhlas PM（RM 5,000）</td>
+        <td>PPN 官员已亲手交付 RM 5,000 一次性援助（源于 ICU JPM 调查报告建议针对太太乳癌病情减轻家庭负担），秉持客观记录原则纳入 Audit Trail</td>
+        <td><span class="tag green">已亲手交付</span></td>
+      </tr>
+      <tr>
+        <td>2026-11-24</td>
+        <td>BPA (JPM)</td>
+        <td>BPA.600-1/10/2026/PCB.988113</td>
+        <td>确认 11 月 10 日会议决议转介沙登医院心血管专科及 JKSP 评估，但缺 Rehab 细节与转介时间表</td>
+        <td><span class="tag amber">待落实</span></td>
+      </tr>
+      <tr>
+        <td>2026-11-27</td>
+        <td>HSP Serdang</td>
+        <td>母亲永久起搏器手术</td>
+        <td>于凌晨 01:30 成功植入，术后状况稳定，已恢复进食。</td>
+        <td><span class="tag green">手术成功</span></td>
+      </tr>
+      <tr>
+        <td>2026-12-01（死线）</td>
+        <td>BPA / MOH</td>
+        <td>二次升级投诉（针对 Dr. Tan）</td>
+        <td><strong>若截至 12 月 1 日仍无书面转介信、Rehab 安全细节及进一步评估清单，正式升级投诉并点名追责 Dr. Tan</strong></td>
+        <td><span class="tag red">死线倒数</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ========== 12. 家庭情况 ========== -->
+<section>
+  <h2>🏠 家庭情况（申请援助时用）</h2>
+  <div class="row"><span class="k">父亲</span><span class="v">Wong Seng Koon，61 岁，前结构绘图员</span></div>
+  <div class="row"><span class="k">父亲健康</span><span class="v">先天性色盲、交替性外斜视、双侧白内障；OKU 申请被拒，已上诉</span></div>
+  <div class="row"><span class="k">母亲</span><span class="v">乳腺癌康复中（Kanser Payudara）</span></div>
+  <div class="row"><span class="k">患者（大女儿）</span><span class="v">18 岁，VSD in failure，CPET 运动血氧暴跌至 85%（BMI 13.83）</span></div>
+  <div class="row"><span class="k">祖母（80+ 岁）</span><span class="v"><strong>2026-11-27 于沙登医院成功植入永久性心脏起搏器，转危为安。</strong></span></div>
+  <div class="row"><span class="k">弟弟</span><span class="v">11 岁，在学</span></div>
+  <div class="row"><span class="k">e-Kasih 状态</span><span class="v">已列入 Pengkalan Data e-Kasih（Miskin 类别，2026-06-22 公函认证）</span></div>
+  <div class="row"><span class="k">家庭现金收入</span><span class="v">约 RM 423/月（BKK RM 600 → 12 月起 RM 400）</span></div>
+</section>
+
+<!-- ========== 13. 家属声明 ========== -->
+<section>
+  <h2>📢 家属声明</h2>
+  <div class="highlight urgent">
+    <strong>家属郑重声明：</strong><br>
+    "我大女儿有什么三长两短，我肯定追究。即使医生口头说可以游泳跑步，一旦发生意外，这份白纸黑字的 85% 血氧报告，就是追究到底的铁证。"
+  </div>
+  <div class="ref">
+    本声明为家属的个人立场记录，作为后续申诉、法律、媒体的原始依据。
+  </div>
+</section>
+
+<!-- ========== 14. 免责声明 ========== -->
+<section>
+  <h2>⚠️ 免责声明</h2>
+  <div class="disclaimer">
+    1. 本页为家庭医疗记录，用于向 IJN 社工、JKM、MOH、ADUN、慈善机构、律师申请援助。<br>
+    2. 所有医疗信息以 IJN / Hospital Melaka / HSP Serdang 官方报告为准，本页仅供参考。<br>
+    3. 个人资料受 PDPA（个人资料保护法）保护，未经家属同意不得公开传播。<br>
+    4. 建档人：Wong Seng Koon · Myx Shop (SSM 202510210078)
+  </div>
+</section>
+
+<footer>
+  © 2026 Wong Seng Koon · Myx Shop (SSM 202510210078 / JM1034075-K)<br>
+  建档：2026 年 9 月 24 日 · <strong>最后更新：2026 年 11 月 27 日</strong>
+</footer>
+
+</body>
+</html>

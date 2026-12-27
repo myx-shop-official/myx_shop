@@ -1,0 +1,16 @@
+# 忽略真正的数据（放在私人仓库）
+sispaa_ori.html
+portfolio_ori.html
+sejarah_maklumbalas_ori.html
+
+# 忽略敏感数据
+sispaa_app/
+*.db
+*.sql
+csv/
+jpg/
+processed/
+backup.sql
+structure.txt
+*.bak4
+*.bak

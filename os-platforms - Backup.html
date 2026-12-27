@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>其他技能实测记录 | Freelancer Choice | Myx Shop</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Noto Sans CJK SC', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: radial-gradient(circle at 10% 20%, #0f172a, #030614);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e9f1ff;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .card {
+            background: rgba(15, 25, 45, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            text-align: center;
+            font-weight: 600;
+            background: linear-gradient(135deg, #FFE6A3, #FFB347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            color: #FFD966;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-btn:hover {
+            background: rgba(255, 215, 0, 0.15);
+            border-color: #FFD966;
+        }
+        .sub {
+            text-align: center;
+            color: #FFD98C;
+            margin-bottom: 1.8rem;
+            font-size: 0.95rem;
+        }
+        
+        /* 表格样式 */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: 1rem;
+            background: rgba(0,0,0,0.2);
+            -webkit-overflow-scrolling: touch;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 1100px;
+        }
+        th {
+            background: rgba(255, 215, 0, 0.15);
+            padding: 0.9rem 0.7rem;
+            font-weight: 600;
+            color: #FFD966;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+            text-align: left;
+            font-size: 0.8rem;
+        }
+        td {
+            padding: 0.8rem 0.7rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            vertical-align: top;
+            color: #e2e8f0;
+            line-height: 1.4;
+        }
+        tr:hover td {
+            background: rgba(255, 215, 0, 0.05);
+        }
+        a {
+            color: #FFD966;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(255, 217, 102, 0.5);
+        }
+        a:hover { color: #FFB347; }
+        .pay-yes { color: #4ade80; font-weight: 500; }
+        .pay-no { color: #f87171; }
+        .pay-alt { color: #60a5fa; }
+        .badge-warn {
+            background: rgba(255, 193, 7, 0.2);
+            padding: 0.15rem 0.4rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-left: 0.25rem;
+        }
+        .badge-alt {
+            background: rgba(96, 165, 250, 0.2);
+            padding: 0.15rem 0.4rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+        
+        .reminder-box {
+            background: rgba(255, 193, 7, 0.12);
+            border-left: 4px solid #FFC107;
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin: 20px 0;
+            display: flex;
+            gap: 12px;
+            font-size: 0.8rem;
+        }
+        .reminder-icon { font-size: 1.3rem; }
+        .reminder-text strong { color: #FFD966; }
+        
+        .support-fab {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(145deg, #FF9800, #F57C00);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: none;
+        }
+        .support-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .support-card {
+            background: white;
+            color: #1e293b;
+            max-width: 350px;
+            width: 90%;
+            border-radius: 28px;
+            padding: 24px 20px;
+            text-align: center;
+            position: relative;
+        }
+        .close-support {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #999;
+        }
+        .qr-switch-tabs {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 60px;
+        }
+        .qr-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            background: transparent;
+            color: #334155;
+        }
+        .qr-tab.active {
+            background: #2c7a2c;
+            color: white;
+        }
+        .qr-img {
+            width: 180px;
+            margin: 15px auto;
+            display: block;
+            border-radius: 16px;
+            border: 1px solid #ddd;
+            padding: 8px;
+            background: white;
+        }
+        .qr-note {
+            background: #eef2ff;
+            padding: 12px;
+            border-radius: 16px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #1e40af;
+        }
+        .update-badge {
+            display: inline-block;
+            background: rgba(255, 215, 0, 0.2);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #FFD966;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .paypal-warning {
+            background: rgba(248, 113, 113, 0.15);
+            border-left: 4px solid #f87171;
+            margin-top: 1rem;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8ba0c0;
+            margin-top: 1rem;
+        }
+        footer a { color: #FFD966; text-decoration: none; }
+        @media (max-width: 550px) {
+            .card { padding: 1.2rem; }
+            h1 { font-size: 1.5rem; }
+            th, td { padding: 0.5rem 0.4rem; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="nav-buttons">
+            <a href="https://bursasearch.github.io/myx_shop/" class="nav-btn">🏠 返回首页</a>
+            <a href="other-skill.html" class="nav-btn">🎯 其他技能导航</a>
+        </div>
+        <h1>📋 其他技能 · 实测记录表</h1>
+        <div class="sub">用户测试 · 在线教学 · 微任务 · 游戏测试 — 亲自实测，真实记录</div>
+        
+        <div style="margin-bottom: 1rem;">
+            <span class="update-badge">✅ 持续更新中</span>
+            <span class="update-badge">🧪 本人实测</span>
+            <span class="update-badge">💳 提现方式为重点</span>
+            <span class="update-badge">⚠️ PayPal 受限中</span>
+        </div>
+
+        <!-- PayPal 受限提醒 -->
+        <div class="reminder-box paypal-warning">
+            <div class="reminder-icon">⚠️</div>
+            <div class="reminder-text">
+                <strong>PayPal 账户暂时无法使用</strong><br>
+                本人正在解决中。表格内已标注各平台是否有替代收款方式（Payoneer / 银行转账）。<br>
+                建议优先选择 <span class="pay-alt">支持替代收款</span> 的平台进行测试。
+            </div>
+        </div>
+
+        <!-- 实测数据表格 -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>平台名称</th>
+                        <th>主类别</th>
+                        <th>注册难度</th>
+                        <th>任务类型</th>
+                        <th>收费/抽成</th>
+                        <th>最低提现</th>
+                        <th>PayPal</th>
+                        <th>Wise</th>
+                        <th>替代收款</th>
+                        <th>酬劳分发</th>
+                        <th>官网</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- UserTesting 记录 -->
+                    <tr>
+                        <td><strong>UserTesting</strong></td>
+                        <td>用户测试</td>
+                        <td>中等 (需英语测试)</td>
+                        <td>录屏反馈网站/App</td>
+                        <td>无费，平台付你 $10/测试</td>
+                        <td>$10</td>
+                        <td class="pay-yes">✅ 是</td>
+                        <td class="pay-no">❌ 否</td>
+                        <td class="pay-no">❌ 无<br><span class="badge-warn">仅PayPal</span></td>
+                        <td>14 天后</td>
+                        <td><a href="https://www.usertesting.com/get-paid-to-test" target="_blank">链接</a></td>
+                    </tr>
+                    
+                    <!-- Clickworker + UHRS 记录（新增） -->
+                    <tr>
+                        <td><strong>Clickworker<br><span style="font-size:0.7rem;">(含 UHRS)</span></strong></td>
+                        <td>微任务 / 众包</td>
+                        <td>简单 (需完善资料)<br><span class="badge-warn">评估机制</span></td>
+                        <td>数据分类 / UHRS任务 / 问卷调查</td>
+                        <td>平台抽成<br>UHRS 任务 $0.05-$10</td>
+                        <td>€5 / $5</td>
+                        <td class="pay-yes">✅ 是</td>
+                        <td class="pay-no">❌ 否</td>
+                        <td class="pay-alt">✅ 银行转账<br><span class="badge-alt">推荐大马用户</span></td>
+                        <td>约 14-21 天</td>
+                        <td><a href="https://www.clickworker.com" target="_blank">链接</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="reminder-box">
+            <div class="reminder-icon">📌</div>
+            <div class="reminder-text">
+                <strong>本站仅整理公开信息 + 个人实测</strong><br>
+                不参与任何交易，不代收费用，不保证收入。请自行判断平台可靠性。<br>
+                <span style="font-size:0.75rem; color:#aaa;">📝 “酬劳分发时间”指完成测试后到金额可提现的预计天数。“替代收款”指 PayPal 之外的选项（Payoneer/银行转账等）。</span>
+            </div>
+        </div>
+
+        <!-- 收款工具信息 -->
+        <div class="reminder-box" style="border-left-color: #FF9800;">
+            <div class="reminder-icon">💰</div>
+            <div class="reminder-text">
+                <strong>💳 收款工具链接（仅供参考）</strong><br>
+                本站仅提供 PayPal 和 Wise 的官方网站链接，供用户自行了解。<br>
+                ⚠️ <strong>本站不参与、不推荐、不担保任何资金往来。</strong><br>
+                注册、使用、提现等所有操作均由用户自行决定并承担全部风险。<br>
+                🔗 <a href="https://www.paypal.com/" target="_blank">PayPal 官网</a> &nbsp;|&nbsp;
+                🔗 <a href="https://wise.com/" target="_blank">Wise 官网</a> &nbsp;|&nbsp;
+                🔗 <a href="https://www.payoneer.com/" target="_blank">Payoneer 官网</a>
+            </div>
+        </div>
+        
+        <!-- Clickworker 实测备注 -->
+        <div class="reminder-box" style="border-left-color: #4ade80;">
+            <div class="reminder-icon">🧪</div>
+            <div class="reminder-text">
+                <strong>Clickworker 实测备注（2024-06-01）</strong><br>
+                • 注册后需完善个人资料，系统会根据资料解锁相关“评估”<br>
+                • 通过英语评估后，方可看到 UHRS 任务<br>
+                • UHRS 评估偶尔显示 "offline - will be back soon"（平台维护）<br>
+                • 支持银行转账到马来西亚账户，是 PayPal 受限用户的好选择<br>
+                • 整体适合有耐心、愿意先通过测试再工作的用户
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <a href="freelancer.html">← 其他兼职分类</a> &nbsp;|&nbsp;
+        <a href="https://bursasearch.github.io/myx_shop/">首页</a>
+    </footer>
+</div>
+
+<!-- 赞助面板 -->
+<div class="support-fab" id="supportFab">☕</div>
+<div class="support-panel" id="supportPanel">
+    <div class="support-card">
+        <button class="close-support" id="closeSupport">✕</button>
+        <h4>☕ 支持 Myx Shop</h4>
+        <p style="font-size:13px; color:#666; margin-bottom:10px;">如果整理的信息对你有帮助，欢迎随意支持</p>
+        <div class="qr-switch-tabs">
+            <div class="qr-tab active" id="tabMaybank">🏦 Maybank</div>
+            <div class="qr-tab" id="tabTng">📱 TnG eWallet</div>
+        </div>
+        <div id="maybankQR" style="display:block;">
+            <img src="docs/images/maybank-qr.jpg" class="qr-img" alt="Maybank QR" onerror="this.onerror=null; this.src='https://placehold.co/180x180?text=Maybank+QR'">
+        </div>
+        <div id="tngQR" style="display:none;">
+            <img src="docs/images/tng-qr.jpg" class="qr-img" alt="TnG eWallet QR" onerror="this.onerror=null; this.src='https://placehold.co/180x180?text=TnG+QR'">
+        </div>
+        <div class="qr-note">📖 打开银行App扫描QR码，感谢每一份鼓励</div>
+    </div>
+</div>
+
+<script>
+    const supportFab = document.getElementById('supportFab');
+    const supportPanel = document.getElementById('supportPanel');
+    const closeSupport = document.getElementById('closeSupport');
+    if (supportFab) supportFab.onclick = () => supportPanel.style.display = 'flex';
+    if (closeSupport) closeSupport.onclick = () => supportPanel.style.display = 'none';
+    if (supportPanel) supportPanel.onclick = (e) => { if (e.target === supportPanel) supportPanel.style.display = 'none'; };
+    
+    const tabMaybank = document.getElementById('tabMaybank');
+    const tabTng = document.getElementById('tabTng');
+    const maybankQR = document.getElementById('maybankQR');
+    const tngQR = document.getElementById('tngQR');
+    if (tabMaybank) tabMaybank.onclick = () => {
+        tabMaybank.classList.add('active');
+        tabTng.classList.remove('active');
+        maybankQR.style.display = 'block';
+        tngQR.style.display = 'none';
+    };
+    if (tabTng) tabTng.onclick = () => {
+        tabTng.classList.add('active');
+        tabMaybank.classList.remove('active');
+        maybankQR.style.display = 'none';
+        tngQR.style.display = 'block';
+    };
+</script>
+</body>
+</html>

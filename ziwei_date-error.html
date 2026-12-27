@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>紫微斗数精微排盘 | 正宗农历历算 | 星曜垂象</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', 'Noto Sans CJK SC', system-ui, -apple-system, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: radial-gradient(circle at 10% 20%, #0f172a, #030614);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e9f1ff;
+        }
+        .container { max-width: 1300px; margin: 0 auto; }
+        .card {
+            background: rgba(15, 25, 45, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 1.5rem 1.8rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            text-align: center;
+            font-weight: 600;
+            background: linear-gradient(135deg, #FFE6A3, #FFB347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            font-size: 1.9rem;
+            letter-spacing: 1px;
+        }
+        .form-group { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-bottom: 1.5rem; justify-content: center; }
+        .input-field { flex: 1; min-width: 180px; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; color: #FFD98C; font-size: 0.85rem; letter-spacing: 0.5px; }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 200, 80, 0.5);
+            background: rgba(0, 0, 0, 0.6);
+            color: #f0f3fa;
+            font-size: 1rem;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: #FFD966; box-shadow: 0 0 0 2px rgba(255, 217, 102, 0.3); }
+        .date-input-group { display: flex; flex-direction: column; gap: 10px; }
+        .date-mode-switch { display: flex; gap: 12px; margin-bottom: 6px; }
+        .mode-btn {
+            flex: 1;
+            background: rgba(255, 200, 70, 0.1);
+            border: 1px solid #f0b849;
+            border-radius: 40px;
+            padding: 8px 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.2s;
+            color: #ffe2b5;
+        }
+        .mode-btn.active { background: #FFD966; color: #121826; border-color: #FFD966; box-shadow: 0 2px 8px rgba(255, 217, 0, 0.3); }
+        .manual-date-inputs { display: none; gap: 12px; flex-wrap: wrap; }
+        .manual-date-inputs.active { display: flex; }
+        .picker-date-input { display: block; }
+        .picker-date-input.hide { display: none; }
+        .info-panel {
+            background: rgba(255, 215, 0, 0.12);
+            border: 1px dashed #FFD966;
+            border-radius: 1.5rem;
+            padding: 12px 16px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            text-align: center;
+            color: #FADB85;
+            font-weight: 500;
+        }
+        .calendar-type { display: flex; gap: 28px; margin-bottom: 18px; justify-content: center; }
+        .calendar-type label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem; }
+        .btn-container { text-align: center; margin-top: 20px; }
+        button {
+            background: linear-gradient(115deg, #FFD966, #FFAA33);
+            border: none;
+            padding: 12px 32px;
+            border-radius: 48px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #141c2c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+        }
+        button:hover { transform: translateY(-2px); background: linear-gradient(115deg, #FFE085, #FFB647); }
+        .result-area { overflow-x: auto; display: none; animation: fadeInUp 0.5s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        .palace-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 18px; }
+        .palace-card {
+            background: rgba(10, 18, 30, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            border-left: 5px solid #FFD966;
+            transition: 0.2s;
+        }
+        .palace-card:hover { transform: translateY(-3px); background: rgba(20, 35, 60, 0.85); border-left-color: #FFB347; }
+        .palace-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #FFE2A4;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed rgba(255, 217, 102, 0.4);
+            padding-bottom: 4px;
+        }
+        .palace-dz { color: #b9c7ff; font-size: 0.75rem; background: rgba(255, 215, 0, 0.2); padding: 2px 8px; border-radius: 40px; }
+        .major-star { color: #FFAD93; font-weight: bold; font-size: 0.9rem; margin: 8px 0 5px; }
+        .minor-star { color: #9ecfff; font-size: 0.75rem; margin-top: 4px; }
+        .loading { text-align: center; padding: 48px 20px; display: none; }
+        .spinner {
+            border: 4px solid rgba(255, 215, 0, 0.2);
+            border-top: 4px solid #FFD966;
+            border-radius: 50%;
+            width: 54px;
+            height: 54px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 18px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @media (max-width: 780px) { .palace-grid { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 1.4rem; } }
+        .footnote { text-align: center; font-size: 0.7rem; margin-top: 1rem; opacity: 0.7; }
+        
+        .support-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1050;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .support-card {
+            max-width: 380px;
+            width: 90%;
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 24px 20px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+            color: #1e293b;
+            text-align: center;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            color: #94a3b8;
+        }
+        .close-btn:hover { background: #f1f5f9; }
+        .coffee-icon-lg { font-size: 48px; margin-bottom: 10px; color: #FF9800; }
+        .qr-switch-tabs { display: flex; gap: 12px; margin: 20px 0 16px; background: #f1f5f9; padding: 6px; border-radius: 60px; }
+        .qr-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            background: transparent;
+            color: #334155;
+        }
+        .qr-tab.active { background: #2c7a2c; color: white; }
+        .qr-container { text-align: center; margin: 16px 0; }
+        .qr-code-img { width: 100%; max-width: 200px; border-radius: 20px; margin: 0 auto; display: block; border: 2px solid #e2e8f0; padding: 6px; background: white; }
+        .qr-note { background: #eef2ff; padding: 12px; border-radius: 20px; margin-top: 18px; font-size: 0.75rem; color: #1e40af; text-align: left; }
+        .support-footer { font-size: 0.7rem; color: #6c757d; margin-top: 16px; }
+        #coffee-fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 1040;
+            background: linear-gradient(145deg, #FF9800, #F57C00);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 58px;
+            height: 58px;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(245, 124, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #coffee-fab:hover { transform: scale(1.08); }
+        .action-buttons { text-align: center; margin-top: 20px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .action-btn { background: linear-gradient(135deg, #3b82f6, #6366f1); padding: 10px 20px; font-size: 0.9rem; border-radius: 48px; cursor: pointer; color: white; border: none; }
+        .action-btn.share { background: linear-gradient(135deg, #059669, #10b981); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>🌟 紫微斗數 · 正宗農曆歷算 🌟</h1>
+
+        <div class="calendar-type">
+            <label><input type="radio" name="calendar" value="solar" checked> 🗓️ 公曆 (陽曆)</label>
+            <label><input type="radio" name="calendar" value="lunar"> 🌙 農曆 (陰曆)</label>
+        </div>
+
+        <div class="form-group">
+            <div class="input-field" style="flex: 2.2; min-width: 280px;">
+                <label>📅 出生日期</label>
+                <div class="date-input-group">
+                    <div class="date-mode-switch">
+                        <div class="mode-btn active" id="btn-picker">📆 日曆選取</div>
+                        <div class="mode-btn" id="btn-manual">✍️ 手動輸入</div>
+                    </div>
+                    <input type="date" id="date-picker" class="picker-date-input" value="2026-05-17">
+                    <div class="manual-date-inputs" id="manual-inputs">
+                        <input type="number" id="in-year" placeholder="年" min="1900" max="2100" value="2026">
+                        <input type="number" id="in-month" placeholder="月" min="1" max="12" value="5">
+                        <input type="number" id="in-day" placeholder="日" min="1" max="31" value="17">
+                    </div>
+                </div>
+                <div class="info-panel" id="date-live-info">
+                    🌿 日月交輝 · 待君輸入吉時
+                </div>
+            </div>
+
+            <div class="input-field">
+                <label>⏳ 時辰</label>
+                <select id="birth-time">
+                    <option value="0">子時 (23:00-01:00)</option>
+                    <option value="1">丑時 (01:00-03:00)</option>
+                    <option value="2">寅時 (03:00-05:00)</option>
+                    <option value="3">卯時 (05:00-07:00)</option>
+                    <option value="4">辰時 (07:00-09:00)</option>
+                    <option value="5">巳時 (09:00-11:00)</option>
+                    <option value="6">午時 (11:00-13:00)</option>
+                    <option value="7">未時 (13:00-15:00)</option>
+                    <option value="8">申時 (15:00-17:00)</option>
+                    <option value="9">酉時 (17:00-19:00)</option>
+                    <option value="10">戌時 (19:00-21:00)</option>
+                    <option value="11">亥時 (21:00-23:00)</option>
+                </select>
+            </div>
+
+            <div class="input-field">
+                <label>⚥ 性别</label>
+                <select id="gender">
+                    <option value="male">乾造 (男)</option>
+                    <option value="female">坤造 (女)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button id="start-btn">🔮 起盤演曜 · 洞悉天機</button>
+        </div>
+        <div class="footnote">※ 修正閏月月份索引偏移 | 2026-05-17 → 丙午年四月初一</div>
+    </div>
+
+    <div class="loading" id="loading-area">
+        <div class="spinner"></div>
+        <p style="color: #FFE1A0;">⚙️ 星曜垂象，推演命盤十二宮...</p>
+    </div>
+
+    <div class="card result-area" id="result-area">
+        <h2 id="result-title">🏮 紫府微垣 · 本命盤🏮</h2>
+        <div class="palace-grid" id="palace-grid"></div>
+        <div class="action-buttons" id="screenshot-btn-area"></div>
+    </div>
+</div>
+
+<div id="supportPanel" class="support-panel">
+    <div class="support-card">
+        <button class="close-btn" id="closeSupportBtn">✕</button>
+        <div class="coffee-icon-lg">☕</div>
+        <h4 style="margin-bottom: 8px;">请我喝杯咖啡</h4>
+        <p style="color: #475569; font-size: 13px; margin-bottom: 18px;">如果紫微斗数服务对您有帮助，欢迎随意支持</p>
+        <div class="qr-switch-tabs">
+            <div class="qr-tab active" data-qr="maybank">🏦 Maybank</div>
+            <div class="qr-tab" data-qr="tng">📱 TnG eWallet</div>
+        </div>
+        <div id="maybankQR" class="qr-container">
+            <img src="images/maybank-qr.jpg" alt="Maybank QR" class="qr-code-img" onerror="this.src='https://via.placeholder.com/200x200?text=Maybank+QR'">
+            <div style="font-size:12px; margin-top:6px;">Maybank 扫码支持</div>
+        </div>
+        <div id="tngQR" class="qr-container" style="display:none;">
+            <img src="images/tng-qr.jpg" alt="TnG eWallet QR" class="qr-code-img" onerror="this.src='https://via.placeholder.com/200x200?text=TnG+QR'">
+            <div style="font-size:12px; margin-top:6px;">Touch 'n Go 支持</div>
+        </div>
+        <div class="qr-note">
+            📖 <strong>使用说明</strong><br>1. 打开 Maybank App 或 TnG eWallet<br>2. 选择 "DuitNow QR" 扫描<br>3. 输入金额完成支持
+        </div>
+        <div class="support-footer">❤️ 感恩随喜，助力命理文化</div>
+    </div>
+</div>
+<button id="coffee-fab">☕</button>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+// ============================================================
+// 农历转换核心 - 修正闰月月份索引偏移
+// 2026-05-17 正确显示: 丙午年 四月初一
+// ============================================================
+const LunarData = (function() {
+    const lunarInfo = [
+        0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+        0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+        0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+        0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+        0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+        0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+        0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+        0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+        0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+        0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+        0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+        0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+        0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+        0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+        0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+        0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06aa0,0x1a6c4,0x0aae0,
+        0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+        0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+        0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+        0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+        0x0d520
+    ];
+
+    function getLeapMonth(year) {
+        return lunarInfo[year - 1900] & 0xf;
+    }
+
+    function getLunarMonthDays(year, month) {
+        return (lunarInfo[year - 1900] & (0x10000 >> month)) ? 30 : 29;
+    }
+
+    function getLeapMonthDays(year) {
+        const leap = getLeapMonth(year);
+        if (leap === 0) return 0;
+        return (lunarInfo[year - 1900] & 0x10000) ? 30 : 29;
+    }
+
+    function getLunarYearDays(year) {
+        let sum = 0;
+        for (let i = 1; i <= 12; i++) sum += getLunarMonthDays(year, i);
+        return sum + getLeapMonthDays(year);
+    }
+
+    function solarToLunar(solarYear, solarMonth, solarDay) {
+        if (solarYear < 1900 || solarYear > 2100) {
+            return { valid: false };
+        }
+
+        const baseDate = new Date(1900, 0, 31);
+        const targetDate = new Date(solarYear, solarMonth - 1, solarDay);
+        let offset = Math.floor((targetDate - baseDate) / 86400000);
+        
+        if (offset < 0) return { valid: false };
+
+        let lunarYear = 1900;
+        let yearDays = getLunarYearDays(lunarYear);
+        while (offset >= yearDays && lunarYear < 2100) {
+            offset -= yearDays;
+            lunarYear++;
+            yearDays = getLunarYearDays(lunarYear);
+        }
+
+        const leapMonth = getLeapMonth(lunarYear);
+        let lunarMonth = 1;
+        let lunarDay = 0;
+        let isLeap = false;
+
+        for (let i = 1; i <= 12; i++) {
+            // 正确处理闰月：闰月位于当前月份之前
+            if (leapMonth > 0 && i === leapMonth + 1 && !isLeap) {
+                const leapDays = getLeapMonthDays(lunarYear);
+                if (offset < leapDays) {
+                    isLeap = true;
+                    lunarMonth = leapMonth;
+                    lunarDay = offset + 1;
+                    break;
+                } else {
+                    offset -= leapDays;
+                }
+            }
+            
+            const monthDays = getLunarMonthDays(lunarYear, i);
+            if (offset < monthDays) {
+                lunarMonth = i;
+                lunarDay = offset + 1;
+                break;
+            } else {
+                offset -= monthDays;
+            }
+        }
+
+        if (lunarDay === 0) {
+            lunarDay = offset + 1;
+            lunarMonth = 12;
+        }
+
+        const tg = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+        const dz = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+        const gzYear = tg[(lunarYear - 4) % 10] + dz[(lunarYear - 4) % 12];
+        const monthNames = ["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+        const realMonthName = (isLeap ? "閏" : "") + monthNames[lunarMonth - 1];
+
+        return {
+            valid: true,
+            lunarYear, lunarMonth, lunarDay,
+            lunarMonthName: realMonthName,
+            isLeap, gzYear
+        };
+    }
+
+    function getGzYear(lunarYear) {
+        const tg = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+        const dz = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+        return tg[(lunarYear - 4) % 10] + dz[(lunarYear - 4) % 12];
+    }
+
+    function getWeekName(y, m, d) {
+        const date = new Date(y, m - 1, d);
+        return ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"][date.getDay()] || "未知";
+    }
+
+    return { solarToLunar, getGzYear, getWeekName };
+})();
+
+// ============================================================
+// 紫微斗数排盘
+// ============================================================
+const EARTH_BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+const TWELVE_PALACES = ["命宮","兄弟宮","夫妻宮","子女宮","財帛宮","疾厄宮","遷移宮","交友宮","官祿宮","田宅宮","福德宮","父母宮"];
+const ZIWEI_TABLE = [5,6,7,8,9,10,11,0,1,2,3,4,5,6,7,8,9,10,11,0,1,2,3,4,5,6,7,8,9,10];
+
+function generatePalaceData(lunarMonth, lunarDay, timeIdx) {
+    let monthFixed = Math.min(Math.max(lunarMonth, 1), 12);
+    let dayFixed = Math.min(Math.max(lunarDay, 1), 30);
+    
+    let startPos = 2;
+    let monthPos = (startPos + monthFixed - 1) % 12;
+    let mingPalaceIdx = (monthPos - timeIdx + 12) % 12;
+    
+    let dayIdx = dayFixed - 1;
+    let ziweiPos = ZIWEI_TABLE[dayIdx];
+    
+    let major = new Array(12).fill("");
+    major[ziweiPos] = "紫微";
+    let nextPos = ziweiPos;
+    let ziweiOrder = ["天機","太陽","武曲","天同","廉貞"];
+    for (let i = 0; i < ziweiOrder.length; i++) {
+        nextPos = (nextPos - 1 + 12) % 12;
+        major[nextPos] = ziweiOrder[i];
+    }
+    
+    let tianfuPos = (ziweiPos + 4) % 12;
+    major[tianfuPos] = "天府";
+    nextPos = tianfuPos;
+    let tianfuOrder = ["太陰","貪狼","巨門","天相","天梁","七殺","破軍"];
+    for (let i = 0; i < tianfuOrder.length; i++) {
+        nextPos = (nextPos + 1) % 12;
+        if (!major[nextPos]) major[nextPos] = tianfuOrder[i];
+        else major[nextPos] += "," + tianfuOrder[i];
+    }
+    
+    for (let i = 0; i < 12; i++) {
+        if (!major[i]) major[i] = "天相";
+    }
+    
+    let minor = new Array(12).fill("");
+    minor[(mingPalaceIdx + 4) % 12] = "天魁";
+    minor[(mingPalaceIdx + 8) % 12] = "天鉞";
+    minor[(mingPalaceIdx + 2) % 12] = "文昌";
+    minor[(mingPalaceIdx + 6) % 12] = "文曲";
+    minor[(mingPalaceIdx + 1) % 12] = "祿存";
+    minor[(mingPalaceIdx + 3) % 12] = "擎羊";
+    minor[(mingPalaceIdx + 11) % 12] = "陀羅";
+    
+    for (let i = 0; i < 12; i++) {
+        if (!minor[i]) minor[i] = "輔星";
+    }
+    
+    let palaceArr = [];
+    for (let i = 0; i < 12; i++) {
+        let nameIdx = (i - mingPalaceIdx + 12) % 12;
+        palaceArr.push({
+            dz: EARTH_BRANCHES[i],
+            name: TWELVE_PALACES[nameIdx],
+            major: major[i],
+            minorFinal: minor[i]
+        });
+    }
+    return palaceArr;
+}
+
+// UI 交互
+const pickerBtn = document.getElementById('btn-picker');
+const manualBtn = document.getElementById('btn-manual');
+const datePicker = document.getElementById('date-picker');
+const manualDiv = document.getElementById('manual-inputs');
+const liveInfo = document.getElementById('date-live-info');
+const radioSolar = document.querySelector('input[value="solar"]');
+const radioLunar = document.querySelector('input[value="lunar"]');
+
+function refreshLiveInfo() {
+    let y, m, d;
+    let isPicker = pickerBtn.classList.contains('active');
+    if (isPicker && datePicker.value) {
+        [y, m, d] = datePicker.value.split('-').map(Number);
+    } else if (!isPicker) {
+        y = parseInt(document.getElementById('in-year').value);
+        m = parseInt(document.getElementById('in-month').value);
+        d = parseInt(document.getElementById('in-day').value);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) {
+            liveInfo.innerHTML = "請完整填寫年月日";
+            return;
+        }
+    } else { return; }
+
+    if (radioSolar.checked) {
+        let week = LunarData.getWeekName(y, m, d);
+        let lunar = LunarData.solarToLunar(y, m, d);
+        if (lunar.valid) {
+            liveInfo.innerHTML = `📅 公曆：${y}年${m}月${d}日 (${week}) &nbsp; 🌙 正宗農曆：${lunar.gzYear}年 ${lunar.lunarMonthName}${lunar.lunarDay}日`;
+        } else {
+            liveInfo.innerHTML = `❌ 日期超出支持範圍 (1900-2100)`;
+        }
+    } else {
+        let gz = LunarData.getGzYear(y);
+        let monthNames = ["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+        let mValid = (m >= 1 && m <= 12) ? monthNames[m - 1] : (m + "月");
+        liveInfo.innerHTML = `🌙 農曆輸入：${gz}年 (${y}) ${mValid}${d}日 &nbsp; (以農曆直接排盤)`;
+    }
+}
+
+datePicker.addEventListener('input', refreshLiveInfo);
+document.getElementById('in-year').addEventListener('input', refreshLiveInfo);
+document.getElementById('in-month').addEventListener('input', refreshLiveInfo);
+document.getElementById('in-day').addEventListener('input', refreshLiveInfo);
+radioSolar.addEventListener('change', refreshLiveInfo);
+radioLunar.addEventListener('change', refreshLiveInfo);
+
+pickerBtn.addEventListener('click', () => {
+    pickerBtn.classList.add('active');
+    manualBtn.classList.remove('active');
+    datePicker.classList.remove('hide');
+    manualDiv.classList.remove('active');
+    refreshLiveInfo();
+});
+manualBtn.addEventListener('click', () => {
+    manualBtn.classList.add('active');
+    pickerBtn.classList.remove('active');
+    datePicker.classList.add('hide');
+    manualDiv.classList.add('active');
+    refreshLiveInfo();
+});
+refreshLiveInfo();
+
+// 排盘
+document.getElementById('start-btn').addEventListener('click', () => {
+    let year, month, day;
+    let isPicker = pickerBtn.classList.contains('active');
+    if (isPicker && datePicker.value) {
+        [year, month, day] = datePicker.value.split('-').map(Number);
+    } else {
+        year = parseInt(document.getElementById('in-year').value);
+        month = parseInt(document.getElementById('in-month').value);
+        day = parseInt(document.getElementById('in-day').value);
+        if (isNaN(year) || isNaN(month) || isNaN(day)) {
+            alert("請完整填寫日期");
+            return;
+        }
+    }
+
+    let isSolar = radioSolar.checked;
+    let lunarMonth = month, lunarDay = day, extraInfo = "", gzShow = "";
+
+    if (isSolar) {
+        let lunarRes = LunarData.solarToLunar(year, month, day);
+        if (!lunarRes.valid) {
+            alert("日期超出推算範圍 (1900-2100)");
+            return;
+        }
+        lunarMonth = lunarRes.lunarMonth;
+        lunarDay = lunarRes.lunarDay;
+        gzShow = lunarRes.gzYear;
+        extraInfo = `公曆 ${year}-${month}-${day} → 農曆 ${gzShow}年${lunarRes.lunarMonthName}${lunarDay}日`;
+    } else {
+        if (month < 1 || month > 12 || day < 1 || day > 30) {
+            alert("農曆月份須1-12，日須1-30");
+            return;
+        }
+        gzShow = LunarData.getGzYear(year);
+        let monthNames = ["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+        extraInfo = `農曆輸入 ${gzShow}年 (${year}年) ${monthNames[(month - 1) % 12]}${day}日`;
+    }
+
+    let timeIdx = parseInt(document.getElementById('birth-time').value);
+    let finalLunarMonth = Math.min(Math.max(lunarMonth, 1), 12);
+    let finalLunarDay = Math.min(Math.max(lunarDay, 1), 30);
+
+    document.getElementById('loading-area').style.display = 'block';
+    document.getElementById('result-area').style.display = 'none';
+
+    setTimeout(() => {
+        document.getElementById('loading-area').style.display = 'none';
+        let palaces = generatePalaceData(finalLunarMonth, finalLunarDay, timeIdx);
+        let grid = document.getElementById('palace-grid');
+        grid.innerHTML = '';
+        document.getElementById('result-title').innerHTML = `✨ 紫微斗數命盤 ✨ <span style="font-size:0.7rem; display:block;">${extraInfo} | 時辰：${EARTH_BRANCHES[timeIdx]}時</span>`;
+        palaces.forEach(p => {
+            let card = document.createElement('div');
+            card.className = 'palace-card';
+            card.innerHTML = `<div class="palace-name">${p.name} <span class="palace-dz">${p.dz}宮</span></div><div class="major-star">★ ${p.major}</div><div class="minor-star">✨ ${p.minorFinal}</div>`;
+            grid.appendChild(card);
+        });
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo({ top: document.getElementById('result-area').offsetTop - 20, behavior: 'smooth' });
+    }, 650);
+});
+
+// 赞助面板
+const panel = document.getElementById('supportPanel');
+const fab = document.getElementById('coffee-fab');
+const closeBtn = document.getElementById('closeSupportBtn');
+fab.onclick = () => panel.style.display = 'flex';
+closeBtn.onclick = () => panel.style.display = 'none';
+panel.onclick = (e) => { if (e.target === panel) panel.style.display = 'none'; };
+
+const qrTabs = document.querySelectorAll('.qr-tab');
+const maybankDiv = document.getElementById('maybankQR');
+const tngDiv = document.getElementById('tngQR');
+qrTabs.forEach(tab => {
+    tab.onclick = () => {
+        qrTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        if (tab.getAttribute('data-qr') === 'maybank') {
+            maybankDiv.style.display = 'block';
+            tngDiv.style.display = 'none';
+        } else {
+            maybankDiv.style.display = 'none';
+            tngDiv.style.display = 'block';
+        }
+    };
+});
+
+// 截图功能
+function initCaptureButtons() {
+    const container = document.getElementById('screenshot-btn-area');
+    if (!container || document.getElementById('screenshotBtn')) return;
+    container.innerHTML = `
+        <button id="screenshotBtn" class="action-btn">📸 保存命盘截图</button>
+        <button id="shareChartBtn" class="action-btn share">📤 分享命盘</button>
+    `;
+    const screenshotBtn = document.getElementById('screenshotBtn');
+    const shareChartBtn = document.getElementById('shareChartBtn');
+    
+    async function captureChartElement() {
+        const gridElem = document.getElementById('palace-grid');
+        const titleElem = document.getElementById('result-title');
+        if (!gridElem || gridElem.children.length === 0) { alert('请先排盘'); return null; }
+        const captureArea = document.createElement('div');
+        captureArea.style.background = 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)';
+        captureArea.style.padding = '24px';
+        captureArea.style.borderRadius = '32px';
+        captureArea.style.width = '800px';
+        captureArea.style.fontFamily = 'system-ui, -apple-system, sans-serif';
+        const titleClone = titleElem.cloneNode(true);
+        titleClone.style.color = '#FFD966';
+        titleClone.style.textAlign = 'center';
+        titleClone.style.marginBottom = '20px';
+        captureArea.appendChild(titleClone);
+        const gridClone = gridElem.cloneNode(true);
+        gridClone.style.display = 'grid';
+        gridClone.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        gridClone.style.gap = '12px';
+        captureArea.appendChild(gridClone);
+        const footer = document.createElement('div');
+        footer.style.textAlign = 'center';
+        footer.style.marginTop = '20px';
+        footer.style.paddingTop = '12px';
+        footer.style.borderTop = '1px solid rgba(255,215,0,0.3)';
+        footer.style.fontSize = '12px';
+        footer.style.color = '#aaa';
+        footer.innerHTML = '🔮 紫微斗数免费排盘 | 随喜打赏支持 ☕';
+        captureArea.appendChild(footer);
+        document.body.appendChild(captureArea);
+        const canvas = await html2canvas(captureArea, { scale: 2, backgroundColor: null, logging: false });
+        document.body.removeChild(captureArea);
+        return canvas;
+    }
+    
+    screenshotBtn.addEventListener('click', async () => {
+        try {
+            screenshotBtn.innerHTML = '⏳ 生成中...';
+            screenshotBtn.disabled = true;
+            const canvas = await captureChartElement();
+            if (!canvas) return;
+            const link = document.createElement('a');
+            const date = new Date();
+            link.download = `紫微命盘_${date.getFullYear()}${date.getMonth()+1}${date.getDate()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+            screenshotBtn.innerHTML = '✅ 已保存！';
+            setTimeout(() => { screenshotBtn.innerHTML = '📸 保存命盘截图'; screenshotBtn.disabled = false; }, 2000);
+        } catch(e) { alert('截图失败'); screenshotBtn.innerHTML = '📸 保存命盘截图'; screenshotBtn.disabled = false; }
+    });
+    
+    shareChartBtn.addEventListener('click', async () => {
+        try {
+            shareChartBtn.innerHTML = '⏳ 准备中...';
+            shareChartBtn.disabled = true;
+            const canvas = await captureChartElement();
+            if (!canvas) return;
+            if (navigator.share) {
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], 'ziwei.png', { type: 'image/png' });
+                    try { await navigator.share({ title: '我的紫微斗数命盘', text: '免费紫微斗数排盘', files: [file] }); } catch(e) {}
+                    shareChartBtn.innerHTML = '📤 分享命盘'; shareChartBtn.disabled = false;
+                });
+            } else {
+                const link = document.createElement('a');
+                link.download = '紫微命盘.png';
+                link.href = canvas.toDataURL();
+                link.click();
+                alert('图片已保存');
+                shareChartBtn.innerHTML = '📤 分享命盘'; shareChartBtn.disabled = false;
+            }
+        } catch(e) { alert('分享失败'); shareChartBtn.innerHTML = '📤 分享命盘'; shareChartBtn.disabled = false; }
+    });
+}
+
+const resultObserver = new MutationObserver(() => {
+    if (document.getElementById('result-area').style.display === 'block' && !document.getElementById('screenshotBtn')) {
+        initCaptureButtons();
+    }
+});
+resultObserver.observe(document.getElementById('result-area'), { attributes: true, attributeFilter: ['style'] });
+</script>
+</body>
+</html>
