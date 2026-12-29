@@ -44,19 +44,8 @@
             letter-spacing: 0.5px;
             margin: 5px 0;
         }
-
-        .btn-blink i {
-            margin-right: 12px;
-            font-size: 20px;
-        }
-
-        .btn-blink:hover {
-            background: #1e5e2d;
-            transform: scale(1.06);
-            animation: none;
-            box-shadow: 0 4px 25px rgba(42, 122, 59, 0.6);
-        }
-
+        .btn-blink i { margin-right: 12px; font-size: 20px; }
+        .btn-blink:hover { background: #1e5e2d; transform: scale(1.06); animation: none; box-shadow: 0 4px 25px rgba(42, 122, 59, 0.6); }
         @keyframes blinkPulse {
             0% { opacity: 1; transform: scale(1); box-shadow: 0 4px 15px rgba(42, 122, 59, 0.4); }
             45% { opacity: 1; transform: scale(1); box-shadow: 0 4px 15px rgba(42, 122, 59, 0.4); }
@@ -65,70 +54,24 @@
             100% { opacity: 1; transform: scale(1); box-shadow: 0 4px 15px rgba(42, 122, 59, 0.4); }
         }
 
-        .clear-link-box { 
-            background: #f0f7f2; 
-            border: 2px solid #2a7a3b; 
-            border-radius: 14px; 
-            padding: 18px 24px; 
-            margin: 20px 0; 
-            display: flex; 
-            align-items: center; 
-            flex-wrap: wrap; 
-            gap: 15px; 
-        }
-        .clear-link-box span { 
-            font-size: 15px; 
-            font-weight: 500; 
-            color: #1a4b2e; 
-            flex: 1;
-        }
-        .clear-link-box .btn-blink { 
-            margin: 0; 
-            flex-shrink: 0;
-        }
+        .clear-link-box { background: #f0f7f2; border: 2px solid #2a7a3b; border-radius: 14px; padding: 18px 24px; margin: 20px 0; display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .clear-link-box span { font-size: 15px; font-weight: 500; color: #1a4b2e; flex: 1; }
+        .clear-link-box .btn-blink { margin: 0; flex-shrink: 0; }
 
-        .nav-shortcut {
-            margin: 20px 0 15px 0; 
-            padding: 14px 20px; 
-            background: #f8fafc; 
-            border-radius: 12px; 
-            border: 1px solid #dce4ec; 
-            display: flex; 
-            align-items: center; 
-            flex-wrap: wrap; 
-            gap: 12px 20px;
-        }
-        .nav-shortcut .label {
-            font-size: 14px; 
-            color: #2d3748; 
-            font-weight: 500;
-        }
-        .nav-shortcut a {
-            color: #b8860b; 
-            text-decoration: none; 
-            font-weight: 500;
-        }
+        .nav-shortcut { margin: 20px 0 15px 0; padding: 14px 20px; background: #f8fafc; border-radius: 12px; border: 1px solid #dce4ec; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
+        .nav-shortcut .label { font-size: 14px; color: #2d3748; font-weight: 500; }
+        .nav-shortcut a { color: #b8860b; text-decoration: none; font-weight: 500; }
         .nav-shortcut a:hover { text-decoration: underline; }
 
-        .footer-links { 
-            display: flex; 
-            flex-wrap: wrap; 
-            gap: 12px 20px; 
-            justify-content: center; 
-            margin-top: 20px; 
-        }
-        .footer-links a { 
-            color: #b8860b; 
-            text-decoration: none; 
-            font-weight: 500; 
-            font-size: 14px; 
-        }
+        .footer-links { display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: center; margin-top: 20px; }
+        .footer-links a { color: #b8860b; text-decoration: none; font-weight: 500; font-size: 14px; }
         .footer-links a:hover { text-decoration: underline; }
         .footer-note { margin-top: 25px; padding-top: 18px; border-top: 1px solid #e0e0e0; font-size: 13px; color: #888; text-align: center; }
         .highlight { background: #fff3cd; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
         .story-box { background: #f0f4f8; border-radius: 12px; padding: 20px 24px; margin: 15px 0 25px 0; border: 1px solid #d0dce8; }
         .story-box p { font-size: 15px; color: #2d3748; margin-bottom: 8px; }
         .story-box .highlight-gold { color: #b8860b; font-weight: 700; }
+        .principle-box { background: #fffaf0; border: 1px dashed #b8860b; border-radius: 10px; padding: 14px 18px; margin: 18px 0; text-align: center; color: #5a4a3a; font-size: 15px; }
         @media (max-width: 600px) { .container { padding: 20px; } h1 { font-size: 20px; } .clear-link-box { flex-direction: column; align-items: stretch; } .clear-link-box .btn-blink { text-align: center; } }
     </style>
 </head>
@@ -153,6 +96,9 @@
         <p style="font-size: 14px; color: #4a5568; margin-top: 8px; background: white; padding: 8px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
             💡 <strong>如果你不放心，我也愿意以合理的二手价购买</strong> — 一切可以商量。
         </p>
+        <p style="font-size: 14px; color: #4a5568; margin-top: 8px; background: #fff8e7; padding: 8px 14px; border-radius: 8px; border: 1px solid #f0d9a8;">
+            🚗 <strong>接收方式：</strong>利用载孩子上学后、等放学的空档顺路收，不是专门跑一趟，所以只限马六甲市区 5 公里内，请提前 WhatsApp 预约，我会视路线与时间安排。
+        </p>
     </div>
 
     <!-- ====== 数据安全警示 ====== -->
@@ -172,7 +118,7 @@
 
     <!-- ===== SHORTCUT 1: BUTANG BLINKING ===== -->
     <div class="clear-link-box">
-        <span>📘 <strong>📘 需要更详细的教学？</strong> 这里有一份 <strong>完整的硬碟数据清除图文指南</strong>，一步一步带您做，包括物理摧毁、软件擦除、磁铁消磁等方法。</span>
+        <span>📘 <strong>需要更详细的教学？</strong> 这里有一份 <strong>完整的硬碟数据清除图文指南</strong>，一步一步带您做，包括物理摧毁、软件擦除、磁铁消磁等方法。</span>
         <a href="clear_data.html" class="btn-blink">
             <i>📖</i> 查看完整指南 →
         </a>
@@ -210,7 +156,7 @@
         <li><strong>联系我：</strong> 点击下方 WhatsApp 按钮，告知您要捐赠的设备类型（整机/零件/硬盘等）。</li>
         <li><strong>自行清除数据：</strong> 按上述方法徹底清除硬盘数据（<span class="highlight">这是您的责任</span>）。</li>
         <li><strong>约定交接：</strong> 在馬六甲市區约定时间地点交接，或协商邮寄方式（运费自理）。</li>
-        <li><strong>翻新与使用：</strong> 收到后会进行测试、翻新，用于个人线上兼职与子女学习娱乐（如 Roblox）。</li>
+        <li><strong>翻新与使用：</strong> 收到后会进行测试、翻新，<strong>用于个人线上兼职与子女学习娱乐（如 Roblox），非慈善转赠</strong>。</li>
     </ol>
 
     <!-- ====== 免责声明 ====== -->
@@ -223,6 +169,12 @@
             <li>捐赠者 <strong>自行负责</strong> 在捐赠前清除所有数据。Myx Shop <strong>不承担</strong> 任何因数据残留而导致的隐私泄露、财产损失或法律责任。</li>
             <li>捐赠即表示您已 <strong>完全阅读并同意</strong> 本页所有条款。</li>
         </ul>
+    </div>
+
+    <!-- ====== 原则声明 ====== -->
+    <div class="principle-box">
+        <strong>人来我不拒，人去我不留。勉强没有幸福。共勉之。</strong><br>
+        <span style="font-size: 13px; color: #7a6a5a;">愿意捐、愿意低价转让，我都感激；时间对不上也没关系，留个 WhatsApp，下次顺路再联系。不勉强，不纠缠。</span>
     </div>
 
     <!-- ====== 联系方式 ====== -->
